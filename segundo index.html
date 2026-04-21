@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Amigo AI</title>
+    <style>
+        /* --- ESTILOS GERAIS --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            overflow: hidden;
+        }
+
+        /* --- TELA 1 (Interface Inicial) --- */
+        #tela1 {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
+            background-color: #f0f2f5;
+            position: relative;
+            z-index: 10;
+        }
+
+        .corner-img {
+            position: absolute;
+            width: 140px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            background-color: #fff;
+            border: 2px solid #fff;
+        }
+
+        .top-left     { top: 20px; left: 20px; }
+        .top-right    { top: 20px; right: 20px; }
+        .bottom-left  { bottom: 20px; left: 20px; }
+        .bottom-right { bottom: 20px; right: 20px; }
+
+        .btn-iniciar {
+            padding: 20px 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+            font-weight: bold;
+        }
+
+        .btn-iniciar:hover {
+            transform: scale(1.1);
+            background-color: #1d4ed8;
+        }
+
+        /* --- TELA 2 (Interface da IA) --- */
+        #tela2 {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(0deg, #1e3a8a 0%, #3b82f6 100%);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .container-central {
+            width: 90%;
+            max-width: 650px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 5;
+        }
+
+        /* Botão 2 - Analogia */
+        .input-analogia {
+            width: 60%;
+            padding: 12px 20px;
+            border-radius: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            outline: none;
+            align-self: center;
+            text-align: center;
+        }
+
+        /* Botão 1 - Pesquisa Principal */
+        .input-pergunta {
+            width: 100%;
+            padding: 22px;
+            border-radius: 20px;
+            border: none;
+            background: white;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            outline: none;
+        }
+
+        /* Botão 3 - Memória (Acionador) */
+        .btn-abrir-memoria {
+            margin-top: 10px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        /* --- BARRA LATERAL (MEMÓRIAS) --- */
+        #sidebar {
+            position: fixed;
+            right: -300px; /* Escondida */
+            top: 0;
+            width: 300px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+            transition: 0.4s ease;
+            z-index: 20;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #sidebar.active { right: 0; }
+
+        #sidebar h3 { color: #1e3a8a; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+
+        .lista-memorias {
+            list-style: none;
+            padding: 0;
+            max-height: 80%;
+            overflow-y: auto;
+        }
+
+        .item-memoria {
+            background: #f0f4ff;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #444;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .fechar-sidebar {
+            float: right;
+            cursor: pointer;
+            font-weight: bold;
+            color: #ff4444;
+        }
+
+        /* Área de Resposta */
+        #resposta-ia {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            display: none;
+            margin-top: 15px;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="tela1">
+        <img src="https://images.unsplash.com/photo-1516116216624-53e697fedbea?w=200" alt="Programação" class="corner-img top-left">
+        <img src="https://images.unsplash.com/photo-1626785774573-4b799315345d?w=200" alt="Canva" class="corner-img top-right">
+        <img src="https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=200" alt="Excel" class="corner-img bottom-left">
+        <img src="https://images.unsplash.com/photo-1626785774625-ddc7c82a1e5e?w=200" alt="Adobe Express" class="corner-img bottom-right">
+
+        <button class="btn-iniciar" onclick="iniciarSite()">Iniciar</button>
+    </div>
+
+    <div id="tela2">
+        <div class="container-central">
+            <input type="text" id="campoAnalogia" class="input-analogia" placeholder="faça uma analogia a:">
+            
+            <input type="text" id="campoPergunta" class="input-pergunta" placeholder="fale sobre a sua dificuldade" onkeypress="handleTeclado(event)">
+
+            <div id="resposta-ia"></div>
+
+            <button class="btn-abrir-memoria" onclick="toggleSidebar()">🕒 Ver Memória</button>
+        </div>
+
+        <div id="sidebar">
+            <span class="fechar-sidebar" onclick="toggleSidebar()">X FECHAR</span>
+            <h3>Memória</h3>
+            <div id="listaItens" class="lista-memorias">
+                </div>
+        </div>
+    </div>
+
+    <script>
+         // 1. COLOQUE SUA CHAVE AQUI (substitua pelo código gerado no AI Studio)
+    const API_KEY = "AIzaSyBPq96thbaUTPiwL6_FkAXwHPW4fzqMDRs"; 
+
+        // Transição de Telas
+        function iniciarSite() {
+            document.getElementById('tela1').style.display = 'none';
+            document.getElementById('tela2').style.display = 'flex';
+        }
+
+        // Lógica da Sidebar
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Lógica da IA e Memória
+        let memorias = [];
+
+        function handleTeclado(event) {
+            if (event.key === "Enter") {
+                const pergunta = document.getElementById('campoPergunta').value;
+                const analogia = document.getElementById('campoAnalogia').value;
+
+                if (pergunta.trim() !== "") {
+                    processarResposta(pergunta, analogia);
+                }
+            }
+        }
+
+        // 2. FUNÇÃO ATUALIZADA PARA USAR A API_KEY
+    async function processarResposta(pergunta, analogia) {
+        const caixaResposta = document.getElementById('resposta-ia');
+        caixaResposta.style.display = "block";
+        caixaResposta.innerHTML = "<i>A IA está pensando...</i>";
+
+        // Montagem do prompt para a IA
+        const promptFinal = `Professor calmo. Explique: "${pergunta}". ${analogia ? `Use uma analogia com: "${analogia}".` : ""}`;
+
+        try {
+         const conexao = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: promptFinal }] }]
+                })
+            });
+
+            const dados = await conexao.json();
+
+            // Esta é a parte que evita o erro "Cannot read properties of undefined"
+            if (dados.candidates && dados.candidates[0] && dados.candidates[0].content) {
+                const textoIA = dados.candidates[0].content.parts[0].text;
+                
+                // Exibe o texto e troca as quebras de linha por <br> para o HTML entender
+                caixaResposta.innerHTML = textoIA.replace(/\n/g, '<br>');
+                
+                adicionarAMemoria(pergunta);
+                document.getElementById('campoPergunta').value = ""; 
+            } else {
+                // Caso o Google envie um erro (como chave inválida ou bloqueio de segurança)
+                console.error("Resposta detalhada do erro:", dados);
+                caixaResposta.innerHTML = "A IA não conseguiu responder. Verifique se sua chave API é válida ou se a pergunta foi bloqueada.";
+            }
+
+        } catch (erro) {
+            caixaResposta.innerHTML = "Erro técnico de conexão: " + erro.message;
+            console.error(erro);
+
+            }
+        }
+
+        function adicionarAMemoria(texto) {
+            const lista = document.getElementById('listaItens');
+            const novoItem = document.createElement('div');
+            novoItem.className = 'item-memoria';
+            
+            const agora = new Date();
+            const hora = agora.getHours() + ":" + agora.getMinutes().toString().padStart(2, '0');
+            
+            novoItem.innerHTML = `<strong>${hora}</strong> - ${texto}`;
+            lista.prepend(novoItem); // Adiciona no topo da lista
+        }
+    </script>
+</body>
+</html>
